@@ -34,8 +34,13 @@ class CodeBlock{
 
 ---
 
-*single asterisks*   
-_single underscores_   
-**double asterisks**   
+*single asterisks*  
+_single underscores_  
+**double asterisks**  
 __double underscores__  
-~~cancel line~~   
+~~cancel line~~  
+
+---
+
+줄 바꿈을 하기 위해서는  
+띄어쓰기를 두 번 하거나 <br> \<br\> 문자를 사용합니다.
