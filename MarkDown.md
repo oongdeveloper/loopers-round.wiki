@@ -34,8 +34,8 @@ class CodeBlock{
 
 ---
 
-*single asterisks*
-_single underscores_
-**double asterisks**
-__double underscores__
-~~cancel line~~
+*single asterisks*   
+_single underscores_   
+**double asterisks**   
+__double underscores__   
+~~cancel line~~   
