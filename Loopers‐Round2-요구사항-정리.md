@@ -35,6 +35,11 @@
 3. 브랜드가 존재하면 정보를 응답하고, 존재하지 않으면 "브랜드 정보가 존재하지 않습니다" 메세지를 응답한다.
 >> Exception 발생은 시퀀스 다이어그램에서 표현하나?
 
+sequenceDiagram
+  participant User
+  participant ProductController
+  participant 
+
 <br/>
 
 [유저 스토리]  
