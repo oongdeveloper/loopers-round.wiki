@@ -163,3 +163,13 @@ opt : 조건에 따라 선택사항이 단 1개인 경우 사용한다. (가격�
 
 BrandController -> BrandFacade(브랜드에 특정해서 작업을 수행할 수 있다?) -> BrandService / ProductService -> Brand
 ProductController -> ProductFacade -> ProductService -> Product
+
+---
+헥사고날 아키텍처
+
+Adapter -> Port -> UseCase -> Domain
+외부로 향하는 의존성이 없고, 모두 중아의 도메인을 향한다.
+Port 에서만 Adapter 와 UseCase 를 사용한다.
+Port 는 인터페이스이고 Adapter 는 Port 를 구현한 구현체
+인바운드 포트 : 내부영역 사용을 위해 노출된 API (UseCase)
+아웃바운드 포트 : 내부 영역이 외부 영역을 사용하기 위한 API (영속성 Adapter)
