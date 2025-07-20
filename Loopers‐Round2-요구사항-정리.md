@@ -159,3 +159,7 @@ opt : 조건에 따라 선택사항이 단 1개인 경우 사용한다. (가격�
 
 - loop : 특정 조건에 따라 여러 번 반복하는 경우를 표현할 수 있다.
 - parallel : 병렬로 일하는 작업을 표시할 수 있다.
+
+
+BrandController -> BrandFacade(브랜드에 특정해서 작업을 수행할 수 있다?) -> BrandService / ProductService -> Brand
+ProductController -> ProductFacade -> ProductService -> Product
