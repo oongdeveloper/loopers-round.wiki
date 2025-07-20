@@ -93,6 +93,9 @@ sequenceDiagram
 1. 로그인한 사용자만 사용 가능하다.
 2. 좋아요 한 상품목록을 조회한다.
 3. 개수가 0개 일 경우, 별도의 메세지 없이 0을 응답한다.
+4. 20개씩 제한해서 응답을 보낸다.
+5. Product 가 품절상태인 경우, 보여줘야 한다.
+>> JPA 에서 Paging 처리는 어떻게 하지?
 >> 이미 삭제된 상품 혹은 브랜드인 경우 어떻게 하지?
 
 ### 주문
@@ -160,10 +163,89 @@ opt : 조건에 따라 선택사항이 단 1개인 경우 사용한다. (가격�
 - loop : 특정 조건에 따라 여러 번 반복하는 경우를 표현할 수 있다.
 - parallel : 병렬로 일하는 작업을 표시할 수 있다.
 
+**비로그인 가능**  
 
-BrandController -> BrandFacade(브랜드에 특정해서 작업을 수행할 수 있다?) -> BrandService / ProductService -> Brand
-ProductController -> ProductFacade -> ProductService -> Product
+1. Brand 조회  
+api 를 호출한다. 해당 브랜드에 등록되어 있는 상품 정보를 가져온다.
+브랜드가 존재하느냐 하지 않느냐는 하나의 쿼리로 확인이 가능하다. get Optional
+BrandRepository (Brand 와 Product 간의 관계 설정. 1:N)
 
+- BrandController -> BrandService / ProductService -> Brand  
+
+2. 상품 조회
+api 를 호출한다. 상품 정보를 가져온다.
+조회 시 사용자는 필터링을 할 수 있다.
+조회 시 사용자는 정렬 조건을 줄 수 있다.
+Page 당 Count 수는 시퀀스 다이어그램에 표시할 필요가 없다.
+Product 가 존재하는지 존재하지 않는 지는 알 필요가 없다. 존재하는 Product 만 정렬해서 Read
+BrandId 를 입력파라미터로 받으면 해당 브랜드의 Product 만 조회해야 한다.
+ProductRepository (Brand 와 Product 간의 관계 설정. 1:N) => Product 에서 조회를 해야 하는가?
+정렬 및 필터링 조건에는 Default 조건이 있다. Default 를 어떻게 줄 것인지 표시
+
+정렬, 필터링 조건은 쿼리 조건. ProductService 만 있으면 된다.
+>> ProductReader 가 필요한 이유가 뭘까?
+
+ProductController -> ProductService -> ProductRepository
+
+3. 상품 상세 정보 조회
+api 를 호출한다. 상품 상세 정보를 가져온다.
+상품의 존재 여부를 판단해서 가져온다. 
+별도의 존재 여부 체크 필요 X. 쿼리로 get Optional
+
+ProductController -> ProductService -> ProductRepository
+
+**로그인 기능**  
+1. 상품에 좋아요 등록
+api 를 호출한다.
+Product 가 존재하는지 확인한다.
+좋아요 정보가 있으면 등록, 없으면 좋아요 정보를 삭제한다.
+
+LikeController -> LikeService -> ProductService -> LikeRepository
+>> 좋아요 정보를 NOT 연산을 하게끔 할 필요가 있나? Java 에서 가능한가?
+>> Service 에서 Service 를 호출하는게 맞나?
+
+2. 좋아요 목록 조회
+api 를 호출한다.
+User 정보 - 좋아요 정보 조회
+Page 처리. Page 당 Count 개수 대로 응답.
+>> 정렬 기준은 두는 게 나을지도? 담은 순, price, 할인율 등
+>> Product 가 품절일 경우, 처리
+>> Like 와 Product 테이블을 연관시키고, Product 테이블에 Product 의 상태가 저장되어 있으면? 한번의 쿼리로 조회됨.
+
+LikeController -> LikeService -> LikeRepository
+>> User 가 존재하는지 확인하는 과정이 필요한데, 모든 시퀀스 다이어그램에 포함됨.  
+   그냥 로그인/비로그인 기능으로 전체적으로 관리
+
+3. 주문 처리
+api 호출.
+주문할 Product 재고와 가격을 확인해서 최종 가격을 계산한다.
+User 에 남은 Point 를 계산한다.
+
+OrderController -> OrderFacade -> ProductReader (상품의 재고와 가격을 알려주는 모듈) -> UserService (User 의 잔액 포인트) -> Calculator -> OrderService -> OrderRepository -> ExternalApiNotifier
+
+4. 주문 목록 조회
+api 를 호출
+주문 정보조회 기간 확인
+Page 개수나 정렬 기준은 별도로 두지 않는다.
+
+OrderController -> OrderFacade -> OrderService -> OrderRepository
+
+5. 단일 주문 상세 조회
+api 를 호출한다.
+
+OrderController -> OrderFacade -> OrderService -> OrderRepository
+
+
+[유저 스토리]  
+**- 단일 주문 상세 조회를 할 수 있다.**  
+
+[기능 흐름]  
+1. 로그인한 사용자만 사용 가능하다.
+2. 주문 번호가 있는지 조회한다.
+3. 주문 번호가 요청한 사용자의 주문 정보여야 한다.
+4. 주문의 상태를 같이 응답해줘야 한다.
+5. 응답은 사용자 정보, 배송지 정보, 주문 상품 전체 정보, 최종 결제 금액, 브랜드 및 상품 정보, 주문 수량 이 포함되어야 한다.
+>>6. 주문 번호와 일자를 입력받아야 한다.
 ---
 헥사고날 아키텍처
 
