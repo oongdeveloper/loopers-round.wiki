@@ -57,6 +57,18 @@ sequenceDiagram
 8. Page 당 상품 수를 별도 지정하지 않는 경우, Default 는 20개 이다.
 >> Page 처리는 시퀀스 다이어그램에서 표시해야 하나? 화면에서 처리할 수도?
 
+**기능적 요구사항 (Functional Requirements)** 
+<Happy Path>
+
+<Constraints>
+
+<Fail Cases>
+
+**비기능적 요구사항 (Non-Functional Requirements)** 
+
+
+
+
 <br/>
 
 [유저 스토리]  
